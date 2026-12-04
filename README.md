@@ -183,6 +183,36 @@ deepfake-detector/
 
 ---
 
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The suite is offline and CPU-only: no Hugging Face weights are downloaded and
+no model is loaded for real. Detector behaviour is pinned with fakes, so the
+whole run takes a few seconds.
+
+| File | Covers |
+|---|---|
+| `tests/test_sniff_media_type.py` | magic-byte and extension routing |
+| `tests/test_thresholds.py` | DEEPFAKE / SUSPICIOUS / AUTHENTIC cut-offs |
+| `tests/test_forensics.py` | FFT, ELA, sharpness, colour and the heuristic prior |
+| `tests/test_audio_detector.py` | window sampling, acoustics, score blending |
+| `tests/test_models.py` | ensemble weighting, `ModelVerdict`, `FaceCropper` |
+| `tests/test_image_detector.py` | full image pipeline and explanations |
+| `tests/test_video_detector.py` | frame sampling, ffprobe, audio corroboration |
+| `tests/test_api.py` | health, model info, `/api/analyze`, `/api/demo` |
+
+Tests that need `ffmpeg` are skipped automatically when the binaries are not on
+`PATH`. Three known defects are pinned by tests that document current behaviour
+rather than the intended behaviour: BMP magic-byte detection is unreachable,
+`energy_above_8khz` is always zero at the 16 kHz sample rate, and `/api/demo`
+never calls `resolve_container` so an mp4 is handed to the audio analyser.
+
+---
+
 ## Limitations (state these in your report)
 
 * Detection is **probabilistic**. A verdict is evidence, not proof.
